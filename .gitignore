@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Environment variables
+.env
+
+# VS Code
+.vscode/
+
+# Downloaded images
+assets/games/temp_game.jpg
+
+# macOS
+.DS_Store
