@@ -1,27 +1,62 @@
 from dotenv import load_dotenv
 import os
+import subprocess
 
 import services.steam as steam
 from utils.network import download_image
+from utils.ipc import send_command
 
-load_dotenv()
-key = os.getenv("STEAM_API_KEY")
-steam_id = os.getenv("STEAM_ID")
+try :
+    load_dotenv()
+    key = os.getenv("STEAM_API_KEY")
+    steam_id = os.getenv("STEAM_ID")
 
-game_image_path = "assets/games/temp_game.jpg"
+    process = subprocess.Popen(
+        ["node", "whatsapp/helper.js"],
+        stdin = subprocess.PIPE,
+        stdout = subprocess.PIPE,
+        text = True
+    )
 
-summary = steam.get_player_summaries(key, steam_id)
-game = steam.get_current_game(summary)
+    while True:
+        line = process.stdout.readline().strip()
 
-if game:
-    print(f"Playing : {game['name']}")
+        print("Node:", line)
 
-    image_url = steam.get_game_image_url(game["id"])
+        if line == "READY":
+            break
 
-    if download_image(image_url, game_image_path) :
-        print(f"Downloaded Game Image At : {game_image_path}")
+
+    game_image_path = "assets/games/temp_game.jpg"
+
+    summary = steam.get_player_summaries(key, steam_id)
+    game = steam.get_current_game(summary)
+
+    if game:
+        game_name = game['name']
+        image_url = steam.get_game_image_url(game["id"])
+
+        if download_image(image_url, game_image_path) :
+            print(f"Downloaded ArtWork At : {game_image_path}")
+        else :
+            print("ArtWork Download Failed.")
+
+        command = {"action" : "set_status",
+                "status" : f"👾 Playing {game_name}"}
+
+        send_command(process, command)
+        
+        response = process.stdout.readline().strip()
+        print(response)
+
     else :
-        print("Download Failed.")
+        command = {"action" : "set_status",
+                "status" : "Playing Nothing."}
 
-else :
-    print("Playing Nothing.")
+        send_command(process, command)
+            
+        response = process.stdout.readline().strip()
+        print(response)
+
+finally :
+    process.terminate()

@@ -14,3 +14,12 @@ assets/games/temp_game.jpg
 
 # macOS
 .DS_Store
+
+# Node
+node_modules/
+.wwebjs_auth/
+.wwebjs_cache/
+session
+
+# Playground For Me
+ipc_test.py
