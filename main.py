@@ -1,4 +1,5 @@
 from dotenv import load_dotenv
+import time
 import os
 import subprocess
 
@@ -21,13 +22,20 @@ try :
     while True:
         line = process.stdout.readline().strip()
 
-        print("Node:", line)
+        if line :
+            print("Node: ", line)
 
-        if line == "READY":
+        if line == "READY" :
+            print("\n-- WhatsApp Page Is Loaded !\n")
+            break
+
+        if line == "READY_TIMEOUT" :
+            print("\n-- [READY_TIMEOUT] WhatsApp Page Should Be Loaded !\n")
             break
 
 
     game_image_path = "assets/games/temp_game.jpg"
+    default_image_path = "assets/default/default01_pfp.jpeg"
 
     summary = steam.get_player_summaries(key, steam_id)
     game = steam.get_current_game(summary)
@@ -41,8 +49,9 @@ try :
         else :
             print("ArtWork Download Failed.")
 
-        command = {"action" : "set_status",
-                "status" : f"👾 Playing {game_name}"}
+
+        command = {"action" : "set_pfp",
+                        "path" : game_image_path}
 
         send_command(process, command)
         
@@ -50,8 +59,8 @@ try :
         print(response)
 
     else :
-        command = {"action" : "set_status",
-                "status" : "Playing Nothing."}
+        command = {"action" : "set_pfp", 
+                   "path" : default_image_path}
 
         send_command(process, command)
             
@@ -59,4 +68,10 @@ try :
         print(response)
 
 finally :
-    process.terminate()
+    if process.poll() is None :
+        subprocess.run(
+            ["taskkill", "/F", "/T", "/PID", str(process.pid)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL
+        )
+

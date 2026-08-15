@@ -1,3 +1,5 @@
+const { MessageMedia } = require("whatsapp-web.js");
+
 async function handleCommand (client, message){
 
     switch (message.action){
@@ -20,6 +22,18 @@ async function handleCommand (client, message){
 
         case "set_pfp" :
             // To Set Pfp According To Activity
+            try {
+                const media = MessageMedia.fromFilePath(message.path);
+
+                const result = await client.setProfilePicture(media);
+
+                console.log("PFP_UPDATED : ", result);
+
+            }
+            catch (error) {
+                console.log("PFP_FAILED : ", error.message);
+            }
+            break;
             
         
         default :
