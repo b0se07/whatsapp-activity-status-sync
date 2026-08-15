@@ -1,8 +1,8 @@
 from dotenv import load_dotenv
 import time
 import os
-import subprocess
 
+from utils.whatsapp_subprocess import start_whatsapp, stop_whatsapp
 import services.steam as steam
 from utils.network import download_image
 from utils.ipc import send_command
@@ -12,12 +12,7 @@ try :
     key = os.getenv("STEAM_API_KEY")
     steam_id = os.getenv("STEAM_ID")
 
-    process = subprocess.Popen(
-        ["node", "whatsapp/helper.js"],
-        stdin = subprocess.PIPE,
-        stdout = subprocess.PIPE,
-        text = True
-    )
+    process = start_whatsapp()
 
     while True:
         line = process.stdout.readline().strip()
@@ -68,10 +63,5 @@ try :
         print(response)
 
 finally :
-    if process.poll() is None :
-        subprocess.run(
-            ["taskkill", "/F", "/T", "/PID", str(process.pid)],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL
-        )
+    stop_whatsapp(process)
 
