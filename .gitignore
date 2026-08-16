@@ -12,6 +12,9 @@ __pycache__/
 # Downloaded images
 assets/games/temp_game.jpg
 assets/default/default01_pfp.jpeg
+assets/default/default02_pfp.jpeg
+assets/default/default03_pfp.jpeg
+assets/default/default04_pfp.jpeg
 
 # macOS
 .DS_Store

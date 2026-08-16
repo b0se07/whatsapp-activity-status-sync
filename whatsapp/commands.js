@@ -13,10 +13,10 @@ async function handleCommand (client, message){
             // To Set Status/Bio -- Currently Unavailable Due To New WhatsApp Update
             try {
                 await client.setStatus(message.status);
-                console.log("Status Updated To : ", message.status);
+                console.log("Status Updated To :", message.status);
             }
             catch (error) {
-                console.log("Failed To Update Status : ", error.message);
+                console.log("Failed To Update Status :", error.message);
             }
             break;
 
@@ -27,17 +27,17 @@ async function handleCommand (client, message){
 
                 const result = await client.setProfilePicture(media);
 
-                console.log("PFP_UPDATED : ", result);
+                console.log("PFP_UPDATED :", result);
 
             }
             catch (error) {
-                console.log("PFP_FAILED : ", error.message);
+                console.log("PFP_FAILED :", error.message);
             }
             break;
             
         
         default :
-            console.log("Unknown Action : ", message.action);
+            console.log("Unknown Action :", message.action);
     }
 }
 module.exports = {

@@ -1,6 +1,6 @@
 import json
 
-STATE_FILE = "pfp_state.json"
+STATE_FILE = "client_state.json"
 
 def load_state() :
     with open(STATE_FILE, "r") as file :

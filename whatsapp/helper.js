@@ -51,9 +51,9 @@ client.on("auth_failure", (message) => {
 });
 
 // Page Loading Data
-client.on("loading_screen", (percent, message) => {
-    console.log(`LOADING: ${percent}% - ${message}`);
-})
+// client.on("loading_screen", (percent, message) => {
+//     console.log(`LOADING: ${percent}% - ${message}`);
+// })
 
 // Disconnected
 client.on("disconnected", (reason) => {
