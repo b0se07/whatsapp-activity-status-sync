@@ -4,6 +4,8 @@ def start_whatsapp():
     # Start WhatsApp Node As Subprocess
     process = subprocess.Popen(
             ["node", "whatsapp/helper.js"],
+            # # To Open Node In Diffrent Tab. --Doesnt give ouputs into python console
+            # ["cmd.exe", "/c", "start", "cmd.exe", "/k", "node whatsapp/helper.js"],
             stdin = subprocess.PIPE,
             stdout = subprocess.PIPE,
             text = True

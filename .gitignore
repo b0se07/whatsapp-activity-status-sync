@@ -10,11 +10,16 @@ __pycache__/
 .vscode/
 
 # Downloaded images
+assets/games/*
+assets/default/*
 assets/games/temp_game.jpg
 assets/default/default01_pfp.jpeg
 assets/default/default02_pfp.jpeg
 assets/default/default03_pfp.jpeg
 assets/default/default04_pfp.jpeg
+
+# Client Data
+client_data
 
 # macOS
 .DS_Store
@@ -25,5 +30,3 @@ node_modules/
 .wwebjs_cache/
 session
 
-# Playground For Me
-ipc_test.py

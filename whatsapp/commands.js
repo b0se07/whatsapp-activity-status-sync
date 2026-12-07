@@ -1,6 +1,10 @@
 const { MessageMedia } = require("whatsapp-web.js");
 const { Client } = require("whatsapp-web.js");
 
+/*
+Proto-Function For WhatsAppWeb.js library
+-- adds the latest About Section With Duration.
+*/
 Client.prototype.setAbout = async function(text, seconds) {
     await this.pupPage.evaluate(async (text, seconds) => {
         return await window
@@ -18,14 +22,15 @@ async function handleCommand(client, message) {
             console.log("Pong !!");
             break;
 
-        case "setAbout":
-            // To Set Status/Bio -- Currently Unavailable Due To New WhatsApp Update
+        case "set_about":
+            // To Set About --(text, time(in secs))
             try {
-                await client.setAbout(message.text, 3600);
-                console.log("Status Updated To :", message.text);
+                await client.setAbout(message.text, message.time);
+                console.log("ABOUT_UPDATED:", true);
+                // console.log("Status Updated To :", message.text);
             }
             catch (error) {
-                console.log("Failed To Update Status :", error.message);
+                console.log("ABOUT_FAILED:", error.message);
             }
             break;
 
@@ -36,17 +41,17 @@ async function handleCommand(client, message) {
 
                 const result = await client.setProfilePicture(media);
 
-                console.log("PFP_UPDATED :", result);
+                console.log("PFP_UPDATED:", result);
 
             }
             catch (error) {
-                console.log("PFP_FAILED :", error.message);
+                console.log("PFP_FAILED:", error.message);
             }
             break;
 
 
         default:
-            console.log("Unknown Action :", message.action);
+            console.log("Unknown Action:", message.action);
     }
 }
 module.exports = {

@@ -10,6 +10,7 @@ import utils.client_state as client_state
 
 # Images
 game_image_path = "assets/games/temp_game.jpg"
+default_game_image_path = "assets/default/steam_default.jpg"
 default_image_path = "assets/default/default02_pfp.jpeg"
 
 try :
@@ -27,22 +28,27 @@ try :
 
         state = client_state.load_state()
 
+        # TODO : if steam offline loop after 60secs, if not 30secs  
         if game:
             print(f"\n-- Playing : {game['name']}")
 
             # If PFP Already Set To Game
-            if state["pfp"] == "game" and state["game_id"] == game["id"] :
+            if (state["pfp"] == "game" or state["about"] == "game") and state["game_id"] == game["id"] :
                 print(f"-- PFP Already Set To : {game['name']}")
 
-            # Else Download And Update PFP
+            # Else Update WhatsApp
             else :
-                # Download
-                image_url = steam.get_game_image_url(game["id"])
+                # # Download Image
+                # image_url = steam.get_game_image_url(game["id"])
 
-                if download_image(image_url, game_image_path) :
-                    print(f"-- Downloaded Game ArtWork At : {game_image_path}")
-                else :
-                    print("-- [FAILED] Game ArtWork Download Failed !")
+                # if download_image(image_url, game_image_path) :
+                #     print(f"-- Downloaded Game ArtWork At : {game_image_path}")
+                #     pfp_to_set = pfp_make.pfp_blurred_text(game_image_path, )
+                # else :
+                #     print("-- [FAILED] Game ArtWork Download Failed !")
+                
+                # Create Command For Setting About
+                aboutText = "Currently Playing : " + game['name']
 
                 try : 
                     # Start Node Server
@@ -52,8 +58,9 @@ try :
 
                     # Send Command
                     command = {
-                        "action" : "set_pfp", 
-                        "path" : game_image_path
+                        "action" : "set_about", 
+                        "text" : aboutText,
+                        "time" : 28800
                         }
                     
                     send_command(process, command)
@@ -62,13 +69,23 @@ try :
                     response = process.stdout.readline().strip()
                     print(response)
 
-                    if response == "PFP_UPDATED : true":
+                    # For PFP
+                    if response == "PFP_UPDATED: true":
                         # Update client_state.json
                         state["pfp"] = "game"
                         state["game_id"] = game["id"]
                         client_state.save_state(state)
 
                         print(f"-- [SUCCESS] Updated PFP To : {game_image_path}")
+
+                    # For About    
+                    if response == "ABOUT_UPDATED: true":
+                        # Update client_state.json
+                        state["about"] = "game"
+                        state["game_id"] = game["id"]
+                        client_state.save_state(state)
+
+                        print(f"-- [SUCCESS] Updated About To : {aboutText}")
 
 
                 finally :
@@ -78,10 +95,14 @@ try :
         else :
             print("\n-- Playing Nothing ")
 
-            if state["pfp"] == "default" :
-                print("-- PFP Already Set To Default")
+            if state["pfp"] == "default" and state["about"] == "default" :
+                print("-- Client State Already Set To Default")
 
             else :
+
+                # Create Command For Setting About
+                aboutText = "Doing Nothing"
+
                 try : 
                     # Start Node Server
                     print("\n-- Starting Whatsapp Subprocess")
@@ -90,8 +111,9 @@ try :
 
                     # Send Command
                     command = {
-                        "action" : "set_pfp", 
-                        "path" : default_image_path
+                        "action" : "set_about", 
+                        "text" : aboutText,
+                        "time" : 60
                         }
                     
                     send_command(process, command)
@@ -99,13 +121,23 @@ try :
                     # Recieve Response
                     response = process.stdout.readline().strip()
 
-                    if response == "PFP_UPDATED : true":
+                    # For PFP
+                    if response == "PFP_UPDATED: true":
                         # Update client_state.json
                         state["pfp"] = "default"
                         state["game_id"] = None
                         client_state.save_state(state)
 
                         print(f"-- [SUCCESS] Updated PFP To : {default_image_path}")
+                                   
+                    # For About    
+                    if response == "ABOUT_UPDATED: true":
+                        # Update client_state.json
+                        state["about"] = "default"
+                        state["game_id"] = None
+                        client_state.save_state(state)
+
+                        print(f"-- [SUCCESS] Updated About To : {aboutText} For 60secs")
 
                 finally :
                     stop_whatsapp(process)
