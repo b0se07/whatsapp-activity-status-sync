@@ -53,7 +53,7 @@ async function startClient(headless = true) {
             console.log("INIT_DONE");
         })
         .catch((error) => {
-            console.log("INIT_FAILED: ", error.message);
+            console.log("INIT_FAILED: ", error.stack);
         })
 
     // Check If Logged In

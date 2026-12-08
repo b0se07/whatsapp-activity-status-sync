@@ -5,8 +5,8 @@ const { Client } = require("whatsapp-web.js");
 Proto-Function For WhatsAppWeb.js library
 -- adds the latest About Section With Duration.
 */
-Client.prototype.setAbout = async function(text, seconds) {
-    await this.pupPage.evaluate(async (text, seconds) => {
+Client.prototype.setAbout = async function (text, seconds) {
+    return await this.pupPage.evaluate(async (text, seconds) => {
         return await window
             .require('WAWebUpdateTextStatusJob')
             .updateTextStatus(text, null, seconds);
@@ -25,9 +25,9 @@ async function handleCommand(client, message) {
         case "set_about":
             // To Set About --(text, time(in secs))
             try {
-                await client.setAbout(message.text, message.time);
-                console.log("ABOUT_UPDATED:", true);
-                // console.log("Status Updated To :", message.text);
+                // r = { result: 'SUCCESS' }
+                const r = await client.setAbout(message.text, message.time); 
+                console.log("ABOUT_UPDATED:", r["result"]);
             }
             catch (error) {
                 console.log("ABOUT_FAILED:", error.message);

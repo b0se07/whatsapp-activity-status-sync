@@ -18,9 +18,10 @@ try :
     key = os.getenv("STEAM_API_KEY")
     steam_id = os.getenv("STEAM_ID")
 
-    # process = start_whatsapp()
+    # Default Sleep Time
+    sleepTime = 90
 
-    # Universal Loop -- Repeat every 60secs
+    # Universal Loop -- Repeat every {sleepTime}secs
     while True :
 
         summary = steam.get_player_summaries(key, steam_id)
@@ -30,6 +31,8 @@ try :
 
         # TODO : if steam offline loop after 60secs, if not 30secs  
         if game:
+            sleepTime = 120
+
             print(f"\n-- Playing : {game['name']}")
 
             # If PFP Already Set To Game
@@ -47,8 +50,8 @@ try :
                 # else :
                 #     print("-- [FAILED] Game ArtWork Download Failed !")
                 
-                # Create Command For Setting About
-                aboutText = "Currently Playing : " + game['name']
+                # Create Text For Setting About
+                aboutText = "🎮 | Currently Playing : " + game['name']
 
                 try : 
                     # Start Node Server
@@ -56,18 +59,26 @@ try :
                     process = start_whatsapp()
                     wait_for_whatsapp(process)
 
-                    # Send Command
+                    # Send About Command
                     command = {
                         "action" : "set_about", 
                         "text" : aboutText,
                         "time" : 28800
                         }
-                    
                     send_command(process, command)
 
                     # Recieve Response
                     response = process.stdout.readline().strip()
                     print(response)
+
+                    # For About    
+                    if response == "ABOUT_UPDATED: SUCCESS":
+                        # Update client_state.json
+                        state["about"] = "game"
+                        state["game_id"] = game["id"]
+                        client_state.save_state(state)
+
+                        print(f"-- [SUCCESS] Updated About To : {aboutText}")
 
                     # For PFP
                     if response == "PFP_UPDATED: true":
@@ -78,21 +89,13 @@ try :
 
                         print(f"-- [SUCCESS] Updated PFP To : {game_image_path}")
 
-                    # For About    
-                    if response == "ABOUT_UPDATED: true":
-                        # Update client_state.json
-                        state["about"] = "game"
-                        state["game_id"] = game["id"]
-                        client_state.save_state(state)
-
-                        print(f"-- [SUCCESS] Updated About To : {aboutText}")
-
-
                 finally :
                     stop_whatsapp(process)
                     print("-- Closed Whatsapp")
 
         else :
+            sleepTime = 60
+
             print("\n-- Playing Nothing ")
 
             if state["pfp"] == "default" and state["about"] == "default" :
@@ -100,8 +103,8 @@ try :
 
             else :
 
-                # Create Command For Setting About
-                aboutText = "Doing Nothing"
+                # Create Text For Setting About
+                aboutText = "🟥 | Doing Nothing"
 
                 try : 
                     # Start Node Server
@@ -115,23 +118,13 @@ try :
                         "text" : aboutText,
                         "time" : 60
                         }
-                    
                     send_command(process, command)
 
                     # Recieve Response
                     response = process.stdout.readline().strip()
 
-                    # For PFP
-                    if response == "PFP_UPDATED: true":
-                        # Update client_state.json
-                        state["pfp"] = "default"
-                        state["game_id"] = None
-                        client_state.save_state(state)
-
-                        print(f"-- [SUCCESS] Updated PFP To : {default_image_path}")
-                                   
                     # For About    
-                    if response == "ABOUT_UPDATED: true":
+                    if response == "ABOUT_UPDATED: SUCCESS":
                         # Update client_state.json
                         state["about"] = "default"
                         state["game_id"] = None
@@ -139,12 +132,22 @@ try :
 
                         print(f"-- [SUCCESS] Updated About To : {aboutText} For 60secs")
 
+                    # For PFP
+                    if response == "PFP_UPDATED: SUCCESS":
+                        # Update client_state.json
+                        state["pfp"] = "default"
+                        state["game_id"] = None
+                        client_state.save_state(state)
+
+                        print(f"-- [SUCCESS] Updated PFP To : {default_image_path}")
+                                   
                 finally :
                     stop_whatsapp(process)
                     print("-- Closed Whatsapp")
 
-        # Wait 
-        time.sleep(30)
+        # Wait
+        print(f"Sleeping For : {sleepTime}") 
+        time.sleep(sleepTime)
 
 finally :
     stop_whatsapp(process)
